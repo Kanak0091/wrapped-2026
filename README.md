@@ -1,6 +1,6 @@
 <!-- Header Banner -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:10243f,50:ffb000,100:ff5d73&height=220§ion=header&text=2026%20Wrapped&fontSize=72&fontColor=fff8ec&animation=fadeIn&fontAlignY=38&desc=Interactive%20Story%20Deck%20%E2%80%A2%202027%20Vision%20Card%20%E2%80%A2%20Wish%20Wall&descAlignY=62&descSize=20" alt="2026 Wrapped Header Banner" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:10243f,50:ffb000,100:ff5d73&height=240§ion=header&text=2026%20Wrapped&fontSize=64&fontColor=fff8ec&animation=fadeIn&fontAlignY=35&desc=Interactive%20Story%20Deck%20%E2%80%A2%202027%20Vision%20Card%20%E2%80%A2%20Wish%20Wall&descAlignY=65&descSize=18" alt="2026 Wrapped Header Banner" />
 </p>
 
 <p align="center">
@@ -76,5 +76,5 @@ Built by [Kanak0091](https://github.com/Kanak0091) — December 2026.
 
 <!-- Footer Banner -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:ff5d73,50:ffb000,100:10243f&height=120§ion=footer" alt="2026 Wrapped Footer Banner" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:ff5d73,50:ffb000,100:10243f&height=120§ion=footer&text=Made%20by%20Kanak0091%20%E2%80%A2%20December%202026&fontSize=20&fontColor=fff8ec&fontAlignY=60" alt="2026 Wrapped Footer Banner" />
 </p>
