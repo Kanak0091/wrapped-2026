@@ -1,4 +1,5 @@
 const COLORS = ["#ff3cac", "#ffd166", "#2bd2ff", "#a66cff", "#ffffff"];
+
 export function isReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -163,25 +164,29 @@ export function startCountdown({ daysEl, hoursEl, minsEl, secsEl, onMidnight }) 
 
   const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
 
+  function set(el, value) {
+    if (el) el.textContent = value;
+  }
+
   function tick() {
     const diff = isDemo ? 0 : target - Date.now();
     if (diff <= 0) {
-      daysEl.textContent = "00";
-      hoursEl.textContent = "00";
-      minsEl.textContent = "00";
-      secsEl.textContent = "00";
+      set(daysEl, "00");
+      set(hoursEl, "00");
+      set(minsEl, "00");
+      set(secsEl, "00");
       if (!fired) {
         fired = true;
-        onMidnight();
+        if (onMidnight) onMidnight();
       }
       return;
     }
 
     const totalSecs = Math.floor(diff / 1000);
-    daysEl.textContent = pad(Math.floor(totalSecs / 86400));
-    hoursEl.textContent = pad(Math.floor((totalSecs % 86400) / 3600));
-    minsEl.textContent = pad(Math.floor((totalSecs % 3600) / 60));
-    secsEl.textContent = pad(totalSecs % 60);
+    set(daysEl, pad(Math.floor(totalSecs / 86400)));
+    set(hoursEl, pad(Math.floor((totalSecs % 86400) / 3600)));
+    set(minsEl, pad(Math.floor((totalSecs % 3600) / 60)));
+    set(secsEl, pad(totalSecs % 60));
   }
 
   tick();
