@@ -1,5 +1,5 @@
 :root {
-  --bg: #3a1904;
+  --bg: #FC5E01;
   --a: #FDE802;
   --b: #FF901B;
   --ink: #ffffff;
@@ -14,8 +14,8 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--a) 32%, transparent) 0%, transparent 50%),
-    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--b) 35%, transparent) 0%, transparent 55%);
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--a) 38%, transparent) 0%, transparent 50%),
+    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--b) 42%, transparent) 0%, transparent 55%);
   color: var(--ink);
   font: 400 1rem/1.5 "Bricolage Grotesque", system-ui, sans-serif;
   transition: background-color 0.5s ease, background-image 0.5s ease;
@@ -58,8 +58,8 @@ body {
 }
 
 .pill {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(10px);
   padding: 6px 14px;
   border-radius: 99px;
@@ -70,9 +70,9 @@ body {
 .icon-btn {
   padding: 8px 12px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.24);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: none;
 }
 
@@ -102,7 +102,7 @@ h2 {
 }
 
 .lead {
-  opacity: 0.9;
+  opacity: 0.92;
   margin-bottom: 12px;
 }
 
@@ -118,13 +118,13 @@ button {
   background: linear-gradient(135deg, var(--a), var(--b));
   color: #0b0914;
   font-weight: 800;
-  box-shadow: 0 8px 24px -6px var(--a);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.35);
   transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
 }
 
 button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px var(--b);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
 }
 
 button:active {
@@ -132,13 +132,15 @@ button:active {
 }
 
 button.ghost {
-  background: transparent;
+  background: rgba(0, 0, 0, 0.2);
   color: var(--ink);
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.55);
   box-shadow: none;
+  backdrop-filter: blur(8px);
 }
 
 button.ghost:hover {
+  background: rgba(0, 0, 0, 0.32);
   border-color: var(--a);
   box-shadow: none;
 }
@@ -183,11 +185,11 @@ textarea {
 }
 
 #count div {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 14px;
   padding: 10px 4px;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
 }
 
 #count b {
@@ -199,14 +201,14 @@ textarea {
 
 #cities {
   font-size: 0.85rem;
-  opacity: 0.82;
+  opacity: 0.9;
   margin-bottom: 18px;
   line-height: 1.45;
 }
 
 #progress {
   height: 6px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.25);
   border-radius: 9px;
   margin-bottom: 24px;
   overflow: hidden;
@@ -231,12 +233,12 @@ textarea {
   padding: 20px;
   color: #0b0914;
   border: 3px solid transparent;
-  box-shadow: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 .themes button[aria-pressed="true"] {
   border-color: #fff;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
 }
 
 .choices {
@@ -245,10 +247,11 @@ textarea {
 }
 
 .choices button {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.24);
   color: var(--ink);
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.28);
   box-shadow: none;
+  backdrop-filter: blur(8px);
 }
 
 .choices button[aria-pressed="true"] {
@@ -272,7 +275,8 @@ output {
 }
 
 #err {
-  color: var(--b);
+  color: #fff;
+  font-weight: 700;
   min-height: 1.5em;
   margin-top: 8px;
 }
@@ -286,7 +290,7 @@ output {
 #bars i {
   flex: 1;
   height: 4px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 4px;
   overflow: hidden;
   display: block;
@@ -324,13 +328,13 @@ output {
   font-weight: 800;
   padding: 14px 20px;
   border-radius: 14px;
-  box-shadow: 0 10px 28px -8px var(--a);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.4);
 }
 
 .card-actions .btn-secondary {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.24);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 14px;
   padding: 12px 16px;
   font-weight: 700;
@@ -339,7 +343,7 @@ output {
 }
 
 .card-actions .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.36);
   border-color: var(--a);
   box-shadow: none;
 }
@@ -349,8 +353,8 @@ output {
   margin-top: 24px;
   padding: 18px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(12px);
 }
 
@@ -359,7 +363,7 @@ output {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.85;
+  opacity: 0.9;
   margin-bottom: 14px;
 }
 
@@ -370,9 +374,9 @@ output {
 }
 
 .share-btn {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 12px;
   padding: 10px 12px;
   font-size: 0.9rem;
@@ -381,7 +385,7 @@ output {
 }
 
 .share-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.2);
   border-color: var(--a);
   transform: translateY(-1px);
   box-shadow: none;
@@ -404,8 +408,8 @@ output {
 }
 
 .wish-item {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 14px;
   padding: 12px 14px;
   backdrop-filter: blur(8px);
