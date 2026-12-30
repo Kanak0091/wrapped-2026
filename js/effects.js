@@ -1,10 +1,10 @@
-const COLORS = ["#ff3cac", "#ffd166", "#2bd2ff", "#a66cff", "#ffffff"];
+export const PARTY = ["#ff2e93", "#ffd60a", "#00f5d4", "#3a86ff", "#b517ff", "#ff7b00"];
 
 export function isReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// 1. Simple Web Audio API sound effects (zero external MP3 files!)
+// 1. Web Audio API sound effects
 export function createSoundManager(toggleBtn) {
   let enabled = false;
   let audioCtx = null;
@@ -67,45 +67,37 @@ export function createSoundManager(toggleBtn) {
   return { play };
 }
 
-// 2. Tap Fireworks & Confetti engine
+// 2. Fireworks & floating sparks canvas (#fx)
 export function createFireworks(canvas, sound) {
-  if (!canvas) {
-    return { burst() {}, celebrate() {} };
-  }
-
+  if (!canvas) return { burst() {}, celebrate() {} };
   const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    return { burst() {}, celebrate() {} };
-  }
+  if (!ctx) return { burst() {}, celebrate() {} };
 
-  const particles = [];
-  let animId = null;
-
-  function resize() {
+  let sparks = [];
+  const resize = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-  }
+  };
   resize();
   window.addEventListener("resize", resize);
 
-  function burst(x, y, count = 26) {
+  function burst(bx, by, count = 60) {
     if (isReducedMotion()) return;
     if (sound) sound.play("pop");
-
+    const x = bx ?? Math.random() * canvas.width;
+    const y = by ?? Math.random() * canvas.height * 0.6;
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
-      const speed = Math.random() * 4.5 + 1.8;
-      particles.push({
+      const angle = Math.random() * 6.283;
+      const speed = Math.random() * 7 + 1;
+      sparks.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2,
-        alpha: 1,
-        radius: Math.random() * 3.5 + 1.5,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        c: PARTY[i % PARTY.length],
       });
     }
-    if (!animId) loop();
   }
 
   function celebrate() {
@@ -113,63 +105,163 @@ export function createFireworks(canvas, sound) {
     if (sound) sound.play("celebrate");
     const w = canvas.width;
     const h = canvas.height;
-    burst(w * 0.25, h * 0.3, 40);
-    setTimeout(() => burst(w * 0.75, h * 0.3, 40), 220);
-    setTimeout(() => burst(w * 0.5, h * 0.22, 50), 450);
+    burst(w * 0.25, h * 0.3, 60);
+    setTimeout(() => burst(w * 0.75, h * 0.3, 60), 220);
+    setTimeout(() => burst(w * 0.5, h * 0.22, 70), 450);
   }
 
   function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!isReducedMotion() && Math.random() < 0.2) {
+      sparks.push({
+        x: Math.random() * canvas.width,
+        y: canvas.height,
+        vx: 0,
+        vy: -3,
+        life: 1,
+        c: "#fff8",
+      });
+    }
 
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
+    sparks = sparks.filter((p) => p.life > 0);
+    for (const p of sparks) {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.08; // gentle gravity
-      p.alpha -= 0.018;
-
-      if (p.alpha <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
+      p.vx *= 0.97;
+      p.vy = p.vy * 0.97 + 0.06;
+      p.life -= 0.012;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 2.5, 0, 6.283);
       ctx.fill();
     }
-
     ctx.globalAlpha = 1;
-    if (particles.length > 0) {
-      animId = requestAnimationFrame(loop);
-    } else {
-      animId = null;
-    }
+    requestAnimationFrame(loop);
   }
-
-  // Launch fireworks wherever the user taps/clicks
-  window.addEventListener("pointerdown", (e) => {
-    burst(e.clientX, e.clientY, 20);
-  });
+  loop();
 
   return { burst, celebrate };
 }
 
-// 3. Live 2027 countdown + ?demo midnight trigger
-export function startCountdown({ daysEl, hoursEl, minsEl, secsEl, onMidnight }) {
+// 3. Interactive Constellation Sky Background (#sky)
+export function createInteractiveSky(canvas, getAccentColor, fireworks) {
+  if (!canvas) return;
+  const g = canvas.getContext("2d");
+  if (!g) return;
+
+  const pointer = { x: -999, y: -999 };
+  let dots = [];
+
+  function fillSky() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = Math.min(110, Math.floor((canvas.width * canvas.height) / 11000));
+    dots = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: Math.random() - 0.5,
+      vy: Math.random() - 0.5,
+      r: Math.random() * 2.5 + 1,
+    }));
+  }
+
+  window.addEventListener("resize", fillSky);
+  window.addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  });
+  window.addEventListener("pointerup", (e) => {
+    if (e.pointerType === "touch") {
+      pointer.x = -999;
+      pointer.y = -999;
+    }
+  });
+  window.addEventListener("pointerdown", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    if (fireworks && !e.target.closest("button, input, textarea, #slide, #cv")) {
+      fireworks.burst(e.clientX, e.clientY, 55);
+    }
+  });
+
+  function drawLine(p, q, reach, color) {
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    if (d > reach) return;
+    g.globalAlpha = 1 - d / reach;
+    g.strokeStyle = color;
+    g.beginPath();
+    g.moveTo(p.x, p.y);
+    g.lineTo(q.x, q.y);
+    g.stroke();
+  }
+
+  function drawSky() {
+    const a = getAccentColor ? getAccentColor() : "#ffb000";
+    g.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Soft glow following the pointer
+    const glow = g.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 260);
+    glow.addColorStop(0, a + "66");
+    glow.addColorStop(1, a + "00");
+    g.globalAlpha = 1;
+    g.fillStyle = glow;
+    g.fillRect(0, 0, canvas.width, canvas.height);
+
+    const calm = isReducedMotion();
+    dots.forEach((p, i) => {
+      if (!calm) {
+        p.x = (p.x + p.vx + canvas.width) % canvas.width;
+        p.y = (p.y + p.vy + canvas.height) % canvas.height;
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0 && d < 110) {
+          p.x += (dx / d) * 4;
+          p.y += (dy / d) * 4;
+        }
+      }
+      for (const q of dots.slice(i + 1)) {
+        drawLine(p, q, 110, PARTY[i % PARTY.length]);
+      }
+      drawLine(p, pointer, 190, a);
+      g.globalAlpha = 1;
+      g.fillStyle = PARTY[i % PARTY.length];
+      g.beginPath();
+      g.arc(p.x, p.y, p.r, 0, 6.283);
+      g.fill();
+    });
+
+    requestAnimationFrame(drawSky);
+  }
+
+  fillSky();
+  drawSky();
+}
+
+// 4. Live 2027 countdown + World Cities clock
+export function startCountdown({ daysEl, hoursEl, minsEl, secsEl, citiesEl, onMidnight }) {
   const target = new Date("2027-01-01T00:00:00").getTime();
   const isDemo = new URLSearchParams(window.location.search).has("demo");
   let fired = false;
 
   const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+  const set = (el, val) => {
+    if (el) el.textContent = val;
+  };
 
-  function set(el, value) {
-    if (el) el.textContent = value;
-  }
+  const cities = {
+    Auckland: "Pacific/Auckland",
+    Tokyo: "Asia/Tokyo",
+    Delhi: "Asia/Kolkata",
+    London: "Europe/London",
+    "New York": "America/New_York",
+  };
 
   function tick() {
-    const diff = isDemo ? 0 : target - Date.now();
+    const now = Date.now();
+    const diff = isDemo ? 0 : target - now;
+
     if (diff <= 0) {
       set(daysEl, "00");
       set(hoursEl, "00");
@@ -179,14 +271,29 @@ export function startCountdown({ daysEl, hoursEl, minsEl, secsEl, onMidnight }) 
         fired = true;
         if (onMidnight) onMidnight();
       }
-      return;
+    } else {
+      const totalSecs = Math.floor(diff / 1000);
+      set(daysEl, pad(Math.floor(totalSecs / 86400)));
+      set(hoursEl, pad(Math.floor((totalSecs % 86400) / 3600)));
+      set(minsEl, pad(Math.floor((totalSecs % 3600) / 60)));
+      set(secsEl, pad(totalSecs % 60));
     }
 
-    const totalSecs = Math.floor(diff / 1000);
-    set(daysEl, pad(Math.floor(totalSecs / 86400)));
-    set(hoursEl, pad(Math.floor((totalSecs % 86400) / 3600)));
-    set(minsEl, pad(Math.floor((totalSecs % 3600) / 60)));
-    set(secsEl, pad(totalSecs % 60));
+    if (citiesEl) {
+      const dateObj = new Date(now);
+      citiesEl.textContent = Object.entries(cities)
+        .map(([city, timeZone]) => {
+          const year = new Intl.DateTimeFormat("en", { timeZone, year: "numeric" }).format(dateObj);
+          const time = new Intl.DateTimeFormat("en", {
+            timeZone,
+            weekday: "short",
+            hour: "numeric",
+            minute: "2-digit",
+          }).format(dateObj);
+          return `${city}: ${+year >= 2027 ? "already in 2027" : time}`;
+        })
+        .join(" · ");
+    }
   }
 
   tick();

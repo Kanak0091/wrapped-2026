@@ -1,78 +1,60 @@
-import { downloadVisionCard } from "./card.js";
+const MESSAGE = "My 2027 vision card ✨ Make yours:";
+const getLink = () =>
+  location.protocol.startsWith("http") ? location.href.split("#")[0] : "";
 
-function canvasToFile(canvas, filename = "2027-vision-card.png") {
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => {
-      if (!blob) return resolve(null);
-      resolve(new File([blob], filename, { type: "image/png" }));
-    }, "image/png");
-  });
-}
+const LINKS = {
+  WhatsApp: (t, u) => `https://wa.me/?text=${t}%20${u}`,
+  Telegram: (t, u) => `https://t.me/share/url?url=${u}&text=${t}`,
+  X: (t, u) => `https://twitter.com/intent/tweet?text=${t}&url=${u}`,
+  Facebook: (t, u) => `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+  LinkedIn: (t, u) => `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+};
 
-function getShareText(summary) {
-  return `My 2026 Wrapped Score: ${summary.yearScore}/100! My 2027 Archetype is "${summary.personalityTitle}". Make your 2027 Vision Card here: ${window.location.href}`;
-}
+export function wireShareButtons({ sharesEl, noteEl, getCardFile, onDownload }) {
+  if (!sharesEl) return;
 
-export async function nativeShareCard(canvas, summary, feedbackEl) {
-  const text = getShareText(summary);
-  const file = await canvasToFile(canvas);
+  sharesEl.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-app]");
+    if (!btn) return;
 
-  if (navigator.share) {
-    try {
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: "2026 Wrapped + 2027 Vision Card", text, files: [file] });
-      } else {
-        await navigator.share({ title: "2026 Wrapped + 2027 Vision Card", text, url: window.location.href });
+    const app = btn.dataset.app;
+    if (noteEl) noteEl.textContent = "";
+
+    const cardFile = getCardFile ? getCardFile() : null;
+    const sendsImage = ["Instagram", "Snapchat", "WhatsApp", "other"].includes(app);
+
+    if (sendsImage && cardFile && navigator.canShare?.({ files: [cardFile] })) {
+      if (app !== "other" && noteEl) {
+        noteEl.textContent = `Choose ${app} in the list that opens.`;
       }
-      feedbackEl.textContent = "Shared successfully!";
+      try {
+        await navigator.share({
+          files: [cardFile],
+          text: `${MESSAGE} ${getLink()}`,
+        });
+      } catch {}
       return;
-    } catch (err) {
-      if (err.name === "AbortError") return;
     }
-  }
 
-  feedbackEl.textContent = "Phone share menu isn't supported on this browser — downloading your PNG instead.";
-  downloadVisionCard(canvas);
-}
-
-export function buildShareButtons({ gridEl, feedbackEl, canvas, summary }) {
-  const text = getShareText(summary);
-  const encText = encodeURIComponent(text);
-  const encUrl = encodeURIComponent(window.location.href);
-
-  const platforms = [
-    { name: "WhatsApp", url: `https://wa.me/?text=${encText}` },
-    { name: "Telegram", url: `https://t.me/share/url?url=${encUrl}&text=${encText}` },
-    { name: "X (Twitter)", url: `https://twitter.com/intent/tweet?text=${encText}` },
-    { name: "Facebook", url: `https://www.facebook.com/sharer/sharer.php?u=${encUrl}` },
-    { name: "LinkedIn", url: `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}` },
-    {
-      name: "Instagram",
-      fallback: "Instagram doesn't let websites post Stories directly. Downloading your PNG now — open Instagram Stories and pick it from your gallery!",
-    },
-    {
-      name: "Snapchat",
-      fallback: "Snapchat doesn't let websites send Snaps directly. Downloading your PNG now — open Snapchat and upload it from Memories/Gallery!",
-    },
-  ];
-
-  gridEl.innerHTML = "";
-  platforms.forEach((p) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-ghost btn-sm";
-    btn.textContent = p.name;
-
-    btn.addEventListener("click", () => {
-      if (p.url) {
-        window.open(p.url, "_blank", "noopener,noreferrer");
-        feedbackEl.textContent = `Opened ${p.name}! You can also download the PNG to attach it.`;
-      } else {
-        downloadVisionCard(canvas);
-        feedbackEl.textContent = p.fallback;
+    if (LINKS[app]) {
+      const url = getLink();
+      if (!url && app !== "WhatsApp" && app !== "X") {
+        if (noteEl) {
+          noteEl.textContent = "Deploy online first to share a live link.";
+        }
+        return;
       }
-    });
+      window.open(
+        LINKS[app](encodeURIComponent(MESSAGE), encodeURIComponent(url)),
+        "_blank",
+        "noopener"
+      );
+      return;
+    }
 
-    gridEl.appendChild(btn);
+    if (onDownload) onDownload();
+    if (noteEl) {
+      noteEl.textContent = "Card downloaded! Upload it from your gallery or files.";
+    }
   });
 }

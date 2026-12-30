@@ -1,128 +1,172 @@
-// Helper to wrap long text cleanly inside a maximum width on Canvas
-function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = String(text || "").split(" ");
-  let line = "";
-  let currentY = y;
+import { THEMES, TYPES, getTopKey, getTotalScore } from "./quiz.js";
+import { PARTY } from "./effects.js";
 
-  for (let i = 0; i < words.length; i++) {
-    const testLine = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(testLine).width > maxWidth && line) {
-      ctx.fillText(line, x, currentY);
-      line = words[i];
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line) ctx.fillText(line, x, currentY);
-  return currentY + lineHeight;
-}
+const font = (size, weight = 800) =>
+  `${weight} ${size}px "Bricolage Grotesque", system-ui, sans-serif`;
 
-export function renderVisionCard(canvas, summary) {
+export async function drawVisionCard(canvas, data) {
+  if (!canvas) return null;
   const ctx = canvas.getContext("2d");
-  const W = 1080;
-  const H = 1920;
-  canvas.width = W;
-  canvas.height = H;
+  if (!ctx) return null;
 
-  // 1. Deep midnight purple background gradient
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#0b0618");
-  bg.addColorStop(0.5, "#1b0d3b");
-  bg.addColorStop(1, "#0d1b36");
+  try {
+    await Promise.all([
+      document.fonts.load(font(80)),
+      document.fonts.load(font(40, 400)),
+    ]);
+  } catch {}
+
+  const [bg, a, b] = THEMES[data.theme] || THEMES.Marigold;
+
+  // Base background
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, 1080, 1920);
 
-  // 2. Soft glowing orbs (pink, cyan, gold)
-  const orbs = [
-    { x: 200, y: 320, r: 420, color: "rgba(255, 60, 172, 0.28)" },
-    { x: 880, y: 680, r: 380, color: "rgba(43, 210, 255, 0.22)" },
-    { x: 540, y: 1520, r: 460, color: "rgba(255, 209, 102, 0.18)" },
-  ];
-  orbs.forEach((orb) => {
-    const g = ctx.createRadialGradient(orb.x, orb.y, 10, orb.x, orb.y, orb.r);
-    g.addColorStop(0, orb.color);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+  // Soft glowing colour clouds
+  [
+    [0, 0, a],
+    [1080, 650, PARTY[3]],
+    [0, 1150, PARTY[4]],
+    [1080, 1500, b],
+    [200, 1920, PARTY[0]],
+  ].forEach(([x, y, color]) => {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 850);
+    glow.addColorStop(0, color + "aa");
+    glow.addColorStop(1, color + "00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1080, 1920);
   });
 
-  // 3. Champagne sparkles
-  for (let i = 0; i < 65; i++) {
-    const x = Math.random() * W;
-    const y = Math.random() * H;
-    const r = Math.random() * 3.5 + 1;
+  // Mandala made from rotated petals
+  ctx.save();
+  ctx.translate(900, 270);
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 24; i++) {
+    ctx.rotate(Math.PI / 12);
+    ctx.strokeStyle = PARTY[i % 6] + "cc";
+    [180, 270, 360].forEach((r) => {
+      ctx.beginPath();
+      ctx.ellipse(r / 2, 0, r / 2, r / 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+
+  // Confetti stars
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = PARTY[i % 6];
+    ctx.font = font(18 + ((i * 13) % 30));
+    ctx.fillText("✦", (i * 397) % 1060, (i * 631) % 1900);
+  }
+
+  function write(text, x, y, width, size, color, weight = 800) {
+    ctx.font = font(size, weight);
+    ctx.fillStyle = color;
+    const lines = [""];
+    for (const word of String(text || "").split(/\s+/)) {
+      const last = lines.length - 1;
+      const test = (lines[last] + " " + word).trim();
+      if (ctx.measureText(test).width > width && lines[last]) lines.push(word);
+      else lines[last] = test;
+    }
+    for (const line of lines) {
+      ctx.fillText(line, x, y, width);
+      y += size * 1.2;
+    }
+    return y;
+  }
+
+  function fit(text, x, top, width, height, maxSize, color) {
+    let size = maxSize;
+    let lines = [""];
+    for (; size > 20; size -= 2) {
+      ctx.font = font(size);
+      lines = [""];
+      for (const word of String(text || "").split(/\s+/)) {
+        const test = (lines.at(-1) + " " + word).trim();
+        if (ctx.measureText(test).width > width && lines.at(-1)) lines.push(word);
+        else lines[lines.length - 1] = test;
+      }
+      if (
+        lines.length * size * 1.15 <= height &&
+        lines.every((l) => ctx.measureText(l).width <= width)
+      ) {
+        break;
+      }
+    }
+    ctx.fillStyle = color;
+    const start = top + (height - lines.length * size * 1.15) / 2 + size * 0.9;
+    lines.forEach((l, i) => ctx.fillText(l, x, start + i * size * 1.15, width));
+  }
+
+  function panel(x, y, w, h, fill) {
+    ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = i % 3 === 0 ? "rgba(255,209,102,0.8)" : "rgba(255,255,255,0.45)";
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 44);
+    else ctx.rect(x, y, w, h);
     ctx.fill();
   }
 
-  // 4. Outer glass frame
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(56, 56, W - 112, H - 112);
+  // Hero Title
+  const shine = ctx.createLinearGradient(80, 100, 700, 420);
+  shine.addColorStop(0, "#ffffff");
+  shine.addColorStop(0.5, a);
+  shine.addColorStop(1, b);
+  ctx.shadowColor = a;
+  ctx.shadowBlur = 45;
+  write("2027", 70, 350, 700, 290, shine);
+  ctx.shadowBlur = 0;
+  write(`${data.name || "My"}’s vision`, 80, 460, 900, 68, "#ffffff");
 
-  // 5. Header badge
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#ffd166";
-  ctx.font = "700 32px Outfit, sans-serif";
-  ctx.fillText("2026 WRAPPED  →  2027 VISION", W / 2, 190);
+  // Personality badge and year score
+  const topKey = getTopKey(data);
+  const [typeName, typeIcon] = TYPES[topKey];
+  panel(70, 520, 940, 170, "#ffffff");
+  write(typeIcon, 110, 635, 110, 90, "#14121f");
+  write(typeName, 240, 625, 520, 58, "#14121f");
+  write(`${getTotalScore(data)}/100`, 790, 628, 190, 62, "#14121f");
 
-  // 6. Big Year Score
-  ctx.fillStyle = "#2bd2ff";
-  ctx.font = "700 36px Outfit, sans-serif";
-  ctx.fillText("2026 YEAR SCORE", W / 2, 340);
+  // Three gradient goal panels
+  const pairs = [
+    ["#ff5da2", "#ffb347"],
+    ["#38f9d7", "#4facfe"],
+    ["#f9f871", "#7be495"],
+  ];
+  [data.goal1, data.goal2, data.goal3].forEach((goal, i) => {
+    const top = 750 + i * 250;
+    const fill = ctx.createLinearGradient(70, top, 1010, top + 210);
+    fill.addColorStop(0, pairs[i][0]);
+    fill.addColorStop(1, pairs[i][1]);
+    ctx.shadowColor = "#0009";
+    ctx.shadowOffsetY = 18;
+    ctx.shadowBlur = 30;
+    panel(70, top, 940, 210, fill);
+    ctx.shadowColor = "transparent";
+    write(`0${i + 1}`, 110, top + 135, 130, 90, "#14121f88");
+    fit(goal || "Dream big in 2027", 270, top + 20, 690, 170, 66, "#14121f");
+  });
 
-  const scoreGrad = ctx.createLinearGradient(260, 0, 820, 0);
-  scoreGrad.addColorStop(0, "#ff3cac");
-  scoreGrad.addColorStop(0.5, "#ffd166");
-  scoreGrad.addColorStop(1, "#2bd2ff");
-  ctx.fillStyle = scoreGrad;
-  ctx.font = "800 180px Syne, sans-serif";
-  ctx.fillText(`${summary.yearScore}`, W / 2, 520);
+  // Carrying forward word panel
+  panel(70, 1540, 940, 310, "#00000066");
+  write("Carrying forward from 2026", 120, 1630, 840, 44, a, 400);
+  fit(data.word || "Growth", 120, 1655, 840, 175, 140, "#ffffff");
 
-  ctx.fillStyle = "#b9aed9";
-  ctx.font = "600 36px Outfit, sans-serif";
-  ctx.fillText("OUT OF 100", W / 2, 580);
-
-  // 7. Personality Archetype box
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(110, 680, W - 220, 260);
-  ctx.strokeStyle = "rgba(255, 209, 102, 0.55)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(110, 680, W - 220, 260);
-
-  ctx.fillStyle = "#b9aed9";
-  ctx.font = "600 30px Outfit, sans-serif";
-  ctx.fillText("MY 2027 ARCHETYPE", W / 2, 750);
-
-  ctx.fillStyle = "#ffd166";
-  ctx.font = "800 58px Syne, sans-serif";
-  ctx.fillText(summary.personalityTitle, W / 2, 835);
-
-  ctx.fillStyle = "#f7f4ff";
-  ctx.font = "400 32px Outfit, sans-serif";
-  ctx.fillText(summary.personalityTagline, W / 2, 895);
-
-  // 8. 2027 Focus & Bold Intention
-  ctx.fillStyle = "#2bd2ff";
-  ctx.font = "700 34px Outfit, sans-serif";
-  ctx.fillText(`2027 FOCUS: ${summary.focus2027.toUpperCase()}`, W / 2, 1110);
-
-  ctx.fillStyle = "#f7f4ff";
-  ctx.font = "700 52px Outfit, sans-serif";
-  wrapText(ctx, `“${summary.goal2027}”`, W / 2, 1210, 840, 72);
-
-  // 9. Footer watermark
-  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-  ctx.font = "600 28px Outfit, sans-serif";
-  ctx.fillText("Created with 2026 Wrapped + 2027 Vision Card", W / 2, 1790);
+  const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+  return blob
+    ? new File([blob], "my-2027-vision.png", { type: "image/png" })
+    : null;
 }
 
-export function downloadVisionCard(canvas, filename = "2027-vision-card.png") {
-  const link = document.createElement("a");
-  link.download = filename;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+export function downloadCanvas(canvas) {
+  if (!canvas) return;
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = Object.assign(document.createElement("a"), {
+      href: url,
+      download: "my-2027-vision.png",
+    });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "image/png");
 }
