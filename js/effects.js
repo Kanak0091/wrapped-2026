@@ -1,5 +1,4 @@
-\const COLORS = ["#ff3cac", "#ffd166", "#2bd2ff", "#a66cff", "#ffffff"];
-
+const COLORS = ["#ff3cac", "#ffd166", "#2bd2ff", "#a66cff", "#ffffff"];
 export function isReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
