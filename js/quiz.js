@@ -1,10 +1,10 @@
 export const THEMES = {
-  Marigold:      ["#140d04", "#FDE802", "#FF901B", "#FC5E01", "#07F985"],
-  "Vivid Night": ["#0d0514", "#34FE4F", "#D1FE49", "#FAB23F", "#FF1F4F", "#BE0357"],
-  Lotus:         ["#0c0921", "#567CFF", "#8EA8FF", "#7AF8FF", "#D875FF", "#8D4BE0"],
-  Monsoon:       ["#06141a", "#CCFF00", "#7FFF00", "#39FF14", "#0FF0FC", "#1F51FF"],
-  Firework:      ["#14062b", "#ff007f", "#ffea00"],
-  Neon:          ["#05071a", "#00f0ff", "#c77dff"],
+  Marigold:      ["#3a1904", "#FDE802", "#FF901B", "#FC5E01", "#07F985"],
+  "Vivid Night": ["#2b0519", "#34FE4F", "#D1FE49", "#FAB23F", "#FF1F4F", "#BE0357"],
+  Lotus:         ["#171547", "#567CFF", "#8EA8FF", "#7AF8FF", "#D875FF", "#8D4BE0"],
+  Monsoon:       ["#06262e", "#CCFF00", "#7FFF00", "#39FF14", "#0FF0FC", "#1F51FF"],
+  Firework:      ["#2a0845", "#ff007f", "#ffea00"],
+  Neon:          ["#0c1238", "#00f0ff", "#c77dff"],
 };
 
 export const QUESTIONS = [
