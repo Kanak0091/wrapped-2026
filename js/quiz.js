@@ -1,7 +1,7 @@
 export const THEMES = {
   Marigold:      ["#3a1904", "#FDE802", "#FF901B", "#FC5E01", "#07F985"],
   "Vivid Night": ["#2b0519", "#34FE4F", "#D1FE49", "#FAB23F", "#FF1F4F", "#BE0357"],
-  Lotus:         ["#171547", "#567CFF", "#8EA8FF", "#7AF8FF", "#D875FF", "#8D4BE0"],
+  Lotus:         ["#B46A3C", "#FFD700", "#D4AF37", "#DAA520", "#B8860B"],
   Monsoon:       ["#06262e", "#CCFF00", "#7FFF00", "#39FF14", "#0FF0FC", "#1F51FF"],
   Firework:      ["#2a0845", "#ff007f", "#ffea00"],
   Neon:          ["#0c1238", "#00f0ff", "#c77dff"],
