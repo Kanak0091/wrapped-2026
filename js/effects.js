@@ -1,4 +1,4 @@
-const COLORS = ["#ff3cac", "#ffd166", "#2bd2ff", "#a66cff", "#ffffff"];
+\const COLORS = ["#ff3cac", "#ffd166", "#2bd2ff", "#a66cff", "#ffffff"];
 
 export function isReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -54,20 +54,30 @@ export function createSoundManager(toggleBtn) {
     }
   }
 
-  toggleBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    enabled = !enabled;
-    toggleBtn.textContent = enabled ? "🔊" : "🔇";
-    toggleBtn.title = enabled ? "Sound on" : "Sound off";
-    if (enabled) play("slide");
-  });
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      enabled = !enabled;
+      toggleBtn.textContent = enabled ? "🔊" : "🔇";
+      toggleBtn.title = enabled ? "Sound on" : "Sound off";
+      if (enabled) play("slide");
+    });
+  }
 
   return { play };
 }
 
 // 2. Tap Fireworks & Confetti engine
 export function createFireworks(canvas, sound) {
+  if (!canvas) {
+    return { burst() {}, celebrate() {} };
+  }
+
   const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return { burst() {}, celebrate() {} };
+  }
+
   const particles = [];
   let animId = null;
 
