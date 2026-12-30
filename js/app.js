@@ -78,6 +78,10 @@ async function openCard() {
   show("card");
   fireworks.celebrate();
   cardFile = await drawVisionCard(cv, data);
+
+  // Clear saved browser storage so the next visit starts completely fresh
+  clearAnswers();
+
   const newCount = await incrementCardCount();
   if (typeof newCount === "number" && countPill) {
     countPill.textContent = `✨ ${newCount.toLocaleString()} cards created`;
