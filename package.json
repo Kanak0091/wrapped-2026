@@ -1,0 +1,12 @@
+{
+    "name" : "wrapped-2026",
+    "version" : "1.0.0",
+    "description" : "2026 Wrapped + 2027 Vision Card web app",
+    "type" : "module",
+    "scripts" : {
+        "dev" : "vercel dev"
+    },
+    "dependencies": {
+        "@neondatabase/serverless" : "^0.10.4"
+    }
+}
