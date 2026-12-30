@@ -68,24 +68,27 @@
     <section id="card" class="hidden">
       <h2>Your 2027 vision card</h2>
       <canvas id="cv" width="1080" height="1920"></canvas>
-      <div class="row">
-        <button id="save" type="button">Download PNG</button>
-        <button id="again" type="button" class="ghost">Edit answers</button>
-        <button id="to-wishes" type="button" class="ghost">Wish Wall</button>
+
+      <div class="card-actions">
+        <button id="save" type="button" class="btn-primary">Download PNG</button>
+        <button id="again" type="button" class="btn-secondary">Edit answers</button>
+        <button id="to-wishes" type="button" class="btn-secondary">Wish Wall</button>
       </div>
 
-      <h2 class="share-heading">Share it</h2>
-      <div class="row" id="shares">
-        <button type="button" data-app="Instagram" style="background:linear-gradient(45deg,#feda75,#d62976,#4f5bd5);color:#fff">Instagram</button>
-        <button type="button" data-app="Snapchat" style="background:#fffc00;color:#14121f">Snapchat</button>
-        <button type="button" data-app="WhatsApp" style="background:#25d366;color:#14121f">WhatsApp</button>
-        <button type="button" data-app="Telegram" class="ghost">Telegram</button>
-        <button type="button" data-app="X" class="ghost">X</button>
-        <button type="button" data-app="Facebook" class="ghost">Facebook</button>
-        <button type="button" data-app="LinkedIn" class="ghost">LinkedIn</button>
-        <button type="button" data-app="other" class="ghost">More apps</button>
+      <div class="share-panel">
+        <h3 class="share-heading">Share your card</h3>
+        <div class="share-grid" id="shares">
+          <button type="button" data-app="Instagram" class="share-btn">Instagram</button>
+          <button type="button" data-app="Snapchat" class="share-btn">Snapchat</button>
+          <button type="button" data-app="WhatsApp" class="share-btn">WhatsApp</button>
+          <button type="button" data-app="Telegram" class="share-btn">Telegram</button>
+          <button type="button" data-app="X" class="share-btn">X</button>
+          <button type="button" data-app="Facebook" class="share-btn">Facebook</button>
+          <button type="button" data-app="LinkedIn" class="share-btn">LinkedIn</button>
+          <button type="button" data-app="other" class="share-btn">More apps</button>
+        </div>
+        <p id="note" role="status" class="status-note"></p>
       </div>
-      <p id="note" role="status" class="status-note"></p>
     </section>
 
     <!-- 5. 2027 Wish Wall -->

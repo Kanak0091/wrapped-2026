@@ -1,10 +1,10 @@
 export const THEMES = {
-  Marigold: ["#10243f", "#ffb000", "#ff5d73"],
-  Peacock:  ["#04342f", "#2ee6c5", "#4c8dff"],
-  Lotus:    ["#3b0d3a", "#ff8fc7", "#ffd166"],
-  Monsoon:  ["#1b1f4a", "#a8e05f", "#38c6f4"],
-  Firework: ["#160a33", "#ff2e93", "#ffd60a"],
-  Neon:     ["#080b24", "#00f5d4", "#b517ff"],
+  Marigold:      ["#140d04", "#FDE802", "#FF901B", "#FC5E01", "#07F985"],
+  "Vivid Night": ["#0d0514", "#34FE4F", "#D1FE49", "#FAB23F", "#FF1F4F", "#BE0357"],
+  Lotus:         ["#0c0921", "#567CFF", "#8EA8FF", "#7AF8FF", "#D875FF", "#8D4BE0"],
+  Monsoon:       ["#06141a", "#CCFF00", "#7FFF00", "#39FF14", "#0FF0FC", "#1F51FF"],
+  Firework:      ["#14062b", "#ff007f", "#ffea00"],
+  Neon:          ["#05071a", "#00f0ff", "#c77dff"],
 };
 
 export const QUESTIONS = [
@@ -102,11 +102,12 @@ export function createQuiz({ data, onBackHome, onFinish }) {
       data.theme ||= "Marigold";
       const grid = document.createElement("div");
       grid.className = "themes";
-      for (const [name, [, a, b]] of Object.entries(THEMES)) {
+      for (const [name, colors] of Object.entries(THEMES)) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = name;
-        btn.style.background = `linear-gradient(135deg, ${a}, ${b})`;
+        const swatch = colors.slice(1).join(", ");
+        btn.style.background = `linear-gradient(135deg, ${swatch})`;
         btn.setAttribute("aria-pressed", String(data.theme === name));
         btn.onclick = () => {
           data.theme = name;
