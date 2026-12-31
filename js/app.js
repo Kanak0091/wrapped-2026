@@ -1,4 +1,4 @@
-import { fetchCardCount, incrementCardCount, fetchWishes, postWish } from "./api.js";
+import { fetchCardCount, incrementCardCount, fetchWishes, postWish, analyzeWrapped } from "./api.js";
 import {
   createSoundManager,
   createFireworks,
@@ -6,13 +6,7 @@ import {
   startCountdown,
   isReducedMotion,
 } from "./effects.js";
-import {
-  THEMES,
-  loadAnswers,
-  clearAnswers,
-  applyTheme,
-  createQuiz,
-} from "./quiz.js";
+import { THEMES, loadAnswers, clearAnswers, applyTheme, createQuiz } from "./quiz.js";
 import { createSlideDeck } from "./slides.js";
 import { drawVisionCard, downloadCanvas } from "./card.js";
 import { wireShareButtons } from "./share.js";
@@ -21,6 +15,7 @@ const $ = (id) => document.getElementById(id);
 
 const SECTIONS = ["home", "quiz", "wrapped", "card", "wishes"];
 const data = loadAnswers();
+let analysis = null;
 let cardFile = null;
 
 function show(id) {
@@ -28,28 +23,18 @@ function show(id) {
   const el = $(id);
   if (el && !isReducedMotion()) {
     el.animate(
-      [
-        { opacity: 0, transform: "translateY(20px)" },
-        { opacity: 1, transform: "none" },
-      ],
+      [{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }],
       { duration: 400, easing: "cubic-bezier(.2,.8,.2,1)" }
     );
   }
 }
 
-// 1. Apply saved theme
-applyTheme(data.theme);
+applyTheme(data.theme || "Marigold");
 
-// 2. Initialize audio, fireworks, and interactive sky background
 const sound = createSoundManager($("sound-toggle"));
 const fireworks = createFireworks($("fx"), sound);
-createInteractiveSky(
-  $("sky"),
-  () => (THEMES[data.theme] || THEMES.Marigold)[1],
-  fireworks
-);
+createInteractiveSky($("sky"), () => (THEMES[data.theme] || THEMES.Marigold)[1], fireworks);
 
-// 3. Start live 2027 countdown + world cities clock
 startCountdown({
   daysEl: $("days"),
   hoursEl: $("hours"),
@@ -59,51 +44,51 @@ startCountdown({
   onMidnight: () => fireworks.celebrate(),
 });
 
-// 4. Load live card counter from /api/stats
 const countPill = $("card-count");
 async function refreshCardCount() {
   if (!countPill) return;
   const count = await fetchCardCount();
-  countPill.textContent =
-    typeof count === "number"
-      ? `✨ ${count.toLocaleString()} cards created`
-      : "✨ 2026 Wrapped";
+  countPill.textContent = typeof count === "number" ? `✨ ${count.toLocaleString()} cards created` : "✨ 2026 Wrapped";
 }
 refreshCardCount();
 
-// 5. Quiz & Slide Deck
 const cv = $("cv");
 
 async function openCard() {
   show("card");
   fireworks.celebrate();
-  cardFile = await drawVisionCard(cv, data);
-
-  // Clear saved browser storage so the next visit starts completely fresh
+  cardFile = await drawVisionCard(cv, data, analysis);
   clearAnswers();
-
   const newCount = await incrementCardCount();
   if (typeof newCount === "number" && countPill) {
     countPill.textContent = `✨ ${newCount.toLocaleString()} cards created`;
   }
 }
 
-const deck = createSlideDeck({
-  fireworks,
-  sound,
-  onComplete: openCard,
-});
+const deck = createSlideDeck({ fireworks, sound, onComplete: openCard });
 
 const quiz = createQuiz({
   data,
   onBackHome: () => show("home"),
-  onFinish: () => {
+  onFinish: async () => {
     show("wrapped");
-    deck.start(data);
+    const slideEl = $("slide");
+    if (slideEl) {
+      slideEl.innerHTML = `<h2>Decoding your 2026...</h2><p class="lead">Connecting the dots and forecasting your 2027.</p>`;
+    }
+    try {
+      analysis = await analyzeWrapped(data);
+      if (analysis?.theme) {
+        data.theme = analysis.theme;
+        applyTheme(analysis.theme);
+      }
+      deck.start(data, analysis);
+    } catch {
+      if (slideEl) slideEl.innerHTML = `<h2>Oops!</h2><p class="lead">Could not decode right now. Please try again.</p>`;
+    }
   },
 });
 
-// 6. Home & Card buttons
 $("start")?.addEventListener("click", () => {
   show("quiz");
   quiz.start();
@@ -130,7 +115,7 @@ wireShareButtons({
   onDownload: () => downloadCanvas(cv),
 });
 
-// 7. 2027 Wish Wall
+// 2027 Wish Wall
 const wishListEl = $("wish-list");
 const wishForm = $("wish-form");
 const wishInput = $("wish-input");
