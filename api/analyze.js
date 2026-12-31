@@ -1,95 +1,89 @@
 const VALID_THEMES = ["Marigold", "Vivid Night", "Lotus", "Monsoon", "Firework", "Neon"];
 
 function fallbackAnalyze(input) {
-  const { name = "Friend", destination = "Mountains", pace = "Steady Climb", sunday = "Solo recharge", fuel = "Freedom" } = input;
+  const { name = "Friend", destination = "Mountains", pace = "Steady Climb", fuel = "Freedom" } = input;
 
   const map = {
     Mountains: {
       archetype: "The Horizon Seeker",
       icon: "🏔️",
       theme: "Monsoon",
-      tagline: "Quiet power beats loud noise.",
-      insight: `Pairing a ${pace.toLowerCase()} year with a pull toward the mountains says you didn't just survive 2026—you outgrew the noise. You recharge when you can see the whole map from above.`,
-      prediction: "In 2027, one deliberate step back will unlock the biggest leap forward you've taken in three years.",
+      vibe: "You outgrew the noise and claimed the high ground.",
+      prediction: "One bold step back sparks your biggest leap forward.",
       mantra: "Clear mind. High ground.",
+      stats: { momentum: 86, luck: 89, energy: 92 },
     },
     Beach: {
       archetype: "The Tide Shifter",
       icon: "🌊",
       theme: "Marigold",
-      tagline: "You move in rhythms, not straight lines.",
-      insight: `Your ${pace.toLowerCase()} energy combined with a craving for the coast shows you are ready to stop forcing outcomes. Your best work happens when you give yourself room to breathe.`,
-      prediction: "Mid-2027 brings a spontaneous invitation that reroutes your routine in the best possible way.",
+      vibe: "Stopped forcing outcomes and started flowing with timing.",
+      prediction: "A spontaneous mid-year invite flips your routine.",
       mantra: "Stay fluid. Shine bright.",
+      stats: { momentum: 84, luck: 94, energy: 88 },
     },
     "Neon City": {
       archetype: "The Signal Maker",
       icon: "⚡",
       theme: "Neon",
-      tagline: "Built for speed, wired for what's next.",
-      insight: `Choosing a neon skyline after a ${pace.toLowerCase()} year proves you thrive in high-voltage environments. Even when things felt chaotic, you were quietly collecting ideas for your next move.`,
-      prediction: "A late-night conversation or side project in 2027 turns into a defining chapter for you.",
+      vibe: "Thrived in high voltage and turned chaos into ideas.",
+      prediction: "A late-night side project becomes your main chapter.",
       mantra: "Move fast. Build bold.",
+      stats: { momentum: 95, luck: 85, energy: 93 },
     },
     Countryside: {
       archetype: "The Quiet Architect",
       icon: "🌿",
       theme: "Lotus",
-      tagline: "Deep roots create unstoppable momentum.",
-      insight: `Gravitation toward calm ground plus "${sunday}" means you value real craftsmanship over quick hype. While everyone else chased trends in 2026, you built something that actually lasts.`,
-      prediction: "2027 rewards your patience: something you started quietly will finally pay off publicly.",
+      vibe: "Built real things quietly while everyone chased hype.",
+      prediction: "Something you started low-key finally pays off big.",
       mantra: "Slow craft. Golden results.",
+      stats: { momentum: 88, luck: 91, energy: 83 },
     },
   };
 
   const base = map[destination] || map.Mountains;
-  const energyScore = pace === "Sprint" ? 91 : pace === "Rollercoaster" ? 84 : pace === "Steady Climb" ? 88 : 79;
+  const energyScore = Math.round((base.stats.momentum + base.stats.luck + base.stats.energy) / 3);
 
   return {
     ...base,
     energyScore,
     focusPillar: fuel,
+    destination,
     name,
     source: "formula",
   };
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const input = req.body || {};
   const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    return res.status(200).json(fallbackAnalyze(input));
-  }
+  if (!apiKey) return res.status(200).json(fallbackAnalyze(input));
 
   const prompt = `
-You are a witty, insightful cultural analyst writing a Spotify-Wrapped-style 2026 Year Decoder and 2027 Prediction for a user.
-Do NOT just repeat their answers back verbatim—synthesize hidden patterns between their indirect choices and their short highlight/wish.
+Write a punchy Spotify-Wrapped-style 2026 forecast. Keep every line SHORT and scroll-stopping.
 
-User inputs:
+Inputs:
 - Name: ${input.name || "Friend"}
-- 2027 Escape Destination: ${input.destination || "Mountains"}
+- Destination: ${input.destination || "Mountains"}
 - 2026 Pace: ${input.pace || "Steady Climb"}
 - Ideal Sunday: ${input.sunday || "Solo recharge"}
-- Core Fuel: ${input.fuel || "Freedom"}
-- 2026 Highlight (vague): ${input.highlight || "Kept going"}
-- 2027 Wish (vague): ${input.wish || "More peace and growth"}
+- Fuel: ${input.fuel || "Freedom"}
+- Highlight: ${input.highlight || "Kept going"}
+- 2027 Wish: ${input.wish || "Growth"}
 
-Return ONLY valid JSON with these exact keys:
+Return ONLY valid JSON:
 {
-  "archetype": "2-3 word cool title starting with The",
-  "icon": "single relevant emoji",
-  "theme": "MUST be exactly one of: ${VALID_THEMES.join(", ")}",
-  "tagline": "punchy 5-8 word tagline",
-  "insight": "2 sharp sentences decoding what their answers reveal about their 2026 without parroting them",
-  "prediction": "1-2 exciting, specific-feeling sentences predicting a plot twist or breakthrough in 2027",
-  "mantra": "3-5 word mantra separated by periods",
-  "energyScore": integer between 72 and 98,
-  "focusPillar": "1-2 word core theme for 2027"
+  "archetype": "2-3 word title starting with The",
+  "icon": "1 emoji",
+  "theme": "exactly one of: ${VALID_THEMES.join(", ")}",
+  "vibe": "ONE punchy sentence (max 11 words) summing up their 2026",
+  "prediction": "ONE exciting sentence (max 11 words) predicting their 2027 plot twist",
+  "mantra": "3-4 words separated by periods",
+  "stats": { "momentum": 75-98, "luck": 75-98, "energy": 75-98 },
+  "focusPillar": "1-2 words"
 }
 `.trim();
 
@@ -108,11 +102,13 @@ Return ONLY valid JSON with these exact keys:
 
     if (!response.ok) throw new Error(`Gemini error ${response.status}`);
     const json = await response.json();
-    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const parsed = JSON.parse(text);
-
+    const parsed = JSON.parse(json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
     if (!VALID_THEMES.includes(parsed.theme)) parsed.theme = "Marigold";
-    return res.status(200).json({ ...fallbackAnalyze(input), ...parsed, source: "ai" });
+
+    const fb = fallbackAnalyze(input);
+    const stats = parsed.stats || fb.stats;
+    const energyScore = Math.round(((stats.momentum || 88) + (stats.luck || 88) + (stats.energy || 88)) / 3);
+    return res.status(200).json({ ...fb, ...parsed, stats, energyScore, destination: input.destination || "Mountains", source: "ai" });
   } catch (err) {
     console.error("AI analyze fallback:", err);
     return res.status(200).json(fallbackAnalyze(input));

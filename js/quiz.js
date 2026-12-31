@@ -7,43 +7,24 @@ export const THEMES = {
   Neon:          ["#05071a", "#00f0ff", "#c77dff"],
 };
 
-export const QUESTIONS = [
-  { key: "name", q: "First, what should we call you?", max: 20, placeholder: "Your first name" },
-  {
-    key: "destination",
-    q: "Pick your 2027 escape",
-    options: ["Mountains", "Beach", "Neon City", "Countryside"],
-  },
-  {
-    key: "pace",
-    q: "2026 moved like a...",
-    options: ["Sprint", "Rollercoaster", "Slow Burn", "Steady Climb"],
-  },
-  {
-    key: "sunday",
-    q: "A Sunday well spent is...",
-    options: ["Building or creating", "Out with people", "Solo recharge", "Trying something new"],
-  },
-  {
-    key: "fuel",
-    q: "What secretly fueled you most?",
-    options: ["Ambition", "Connection", "Freedom", "Stability"],
-  },
-  {
-    key: "highlight",
-    q: "One honest highlight from 2026",
-    max: 90,
-    placeholder: "Even something tiny counts...",
-  },
-  {
-    key: "wish",
-    q: "One vague wish for 2027",
-    max: 90,
-    placeholder: "e.g., more peace, bold moves, travel...",
-  },
+const MOOD_CARDS = [
+  { value: "Mountains", emoji: "🏔️", sub: "Quiet & high", bg: "linear-gradient(135deg, #0b2239, #1f51ff)" },
+  { value: "Beach", emoji: "🌊", sub: "Warm & fluid", bg: "linear-gradient(135deg, #fc5e01, #ff901b, #fde802)" },
+  { value: "Neon City", emoji: "⚡", sub: "Fast & electric", bg: "linear-gradient(135deg, #3c096c, #7b2cbf, #00f0ff)" },
+  { value: "Countryside", emoji: "🌿", sub: "Golden & calm", bg: "linear-gradient(135deg, #3e2723, #b46a3c, #d4af37)" },
 ];
 
-const STORAGE_KEY = "wrapped2026_v2";
+export const QUESTIONS = [
+  { key: "name", q: "First, what should we call you?", max: 20, placeholder: "Your first name" },
+  { key: "destination", q: "Pick your 2027 escape", moods: MOOD_CARDS },
+  { key: "pace", q: "2026 moved like a...", options: ["Sprint", "Rollercoaster", "Slow Burn", "Steady Climb"] },
+  { key: "sunday", q: "A Sunday well spent is...", options: ["Building or creating", "Out with people", "Solo recharge", "Trying something new"] },
+  { key: "fuel", q: "What secretly fueled you most?", options: ["Ambition", "Connection", "Freedom", "Stability"] },
+  { key: "highlight", q: "One honest highlight from 2026", max: 70, placeholder: "Even something tiny counts..." },
+  { key: "wish", q: "One vague wish for 2027", max: 70, placeholder: "e.g., bold moves, peace, travel..." },
+];
+
+const STORAGE_KEY = "wrapped2026_v3";
 
 export function loadAnswers() {
   try {
@@ -94,7 +75,29 @@ export function createQuiz({ data, onBackHome, onFinish }) {
 
     fieldEl.innerHTML = "";
 
-    if (item.options) {
+    if (item.moods) {
+      const grid = document.createElement("div");
+      grid.className = "mood-grid";
+      item.moods.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mood-card";
+        btn.style.background = m.bg;
+        btn.setAttribute("aria-pressed", String(data[item.key] === m.value));
+        btn.innerHTML = `
+          <span class="mood-emoji">${m.emoji}</span>
+          <span class="mood-title">${m.value}</span>
+          <span class="mood-sub">${m.sub}</span>
+        `;
+        btn.onclick = () => {
+          data[item.key] = m.value;
+          saveAnswers(data);
+          [...grid.children].forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
+        };
+        grid.append(btn);
+      });
+      fieldEl.append(grid);
+    } else if (item.options) {
       const list = document.createElement("div");
       list.className = "choices";
       for (const option of item.options) {
@@ -113,7 +116,7 @@ export function createQuiz({ data, onBackHome, onFinish }) {
     } else {
       const input = document.createElement("input");
       input.id = "answer";
-      input.maxLength = item.max || 90;
+      input.maxLength = item.max || 70;
       input.placeholder = item.placeholder || "";
       input.value = data[item.key] || "";
       input.setAttribute("aria-labelledby", "q");
